@@ -94,11 +94,18 @@ export function errorText(e: unknown): string {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(API_URL + path, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  })
+  let res: Response
+  try {
+    res = await fetch(API_URL + path, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    // fetch only throws when no readable answer came back: the backend is down, or it crashed
+    // on this request (a crash answers without CORS headers, so the browser hides it)
+    throw new Error("The server didn't answer. It may be down, or it hit an error on this request.")
+  }
   if (!res.ok) {
     // FastAPI puts its message in "detail" (e.g. "Drama not found")
     let detail = `Server answered ${res.status}`
