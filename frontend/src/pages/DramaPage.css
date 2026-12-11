@@ -11,6 +11,22 @@
 .drama-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .drama-tag { border: 1px solid var(--line-strong); padding: 5px 10px; color: var(--ink); }
 
+/* Bright backdrops (red, white) wash out the text: darken more of the art behind it,
+   and give the tags their own dark backing so they read on any image */
+.drama-hero::after {
+  background:
+    linear-gradient(90deg, var(--bg) 8%, rgba(8, 8, 10, 0.9) 40%, rgba(8, 8, 10, 0.6) 64%, rgba(8, 8, 10, 0.15) 86%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(8, 8, 10, 0) 34%),
+    linear-gradient(180deg, rgba(8, 8, 10, 0.7) 0%, rgba(8, 8, 10, 0) 20%);
+}
+.drama-hero .drama-tag,
+.drama-hero .keyword-tag,
+.drama-hero .keyword-more { background-color: rgba(8, 8, 10, 0.78); backdrop-filter: blur(6px); }
+.drama-hero .keyword-tag { background-image: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)); }
+.drama-hero .genre-tag:hover { background-color: color-mix(in srgb, var(--accent) 30%, rgba(8, 8, 10, 0.85)); }
+.drama-hero .drama-overview,
+.drama-hero .hero-title { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+
 .container.drama-body {
   padding-top: 48px; padding-bottom: 48px;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start;
