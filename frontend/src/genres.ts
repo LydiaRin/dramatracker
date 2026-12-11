@@ -1,9 +1,10 @@
 // Our C-drama genres, in the same order as GENRES in backend/services/genres.py
 // (the backend ranks each drama's genres; this order is only used for lists of all genres)
 export const GENRES = [
-  'Romance', 'Xianxia', 'Wuxia', 'Historical', 'Palace', 'Republican Era', 'Modern', 'Campus',
-  'Youth', 'Mystery', 'Comedy', 'Revenge', 'Fantasy', 'Family', 'Business', 'Political',
-  'Sport', 'Thriller',
+  'Romance', 'Xianxia', 'Wuxia', 'Historical', 'Palace', 'Household', 'Political',
+  'Republican Era', 'Era', 'Modern', 'Campus', 'Youth', 'Slice of Life', 'Family',
+  'Mystery', 'Thriller', 'Spy', 'Military', 'Revenge', 'Comedy', 'Fantasy', 'Sci-Fi',
+  'Business', 'Medical', 'Legal', 'Sport', 'Danmei',
 ] as const
 
 // The names the fandom uses in Chinese, shown in brush next to the English
@@ -13,19 +14,28 @@ export const GENRE_ZH: Record<string, string> = {
   Wuxia: '武侠',
   Historical: '古装',
   Palace: '宫廷',
+  Household: '宅斗',
+  Political: '权谋',
   'Republican Era': '民国',
+  Era: '年代',
   Modern: '都市',
   Campus: '校园',
   Youth: '青春',
-  Mystery: '悬疑',
-  Comedy: '喜剧',
-  Revenge: '复仇',
-  Fantasy: '奇幻',
+  'Slice of Life': '生活',
   Family: '家庭',
-  Business: '商战',
-  Political: '权谋',
-  Sport: '体育',
+  Mystery: '悬疑',
   Thriller: '惊悚',
+  Spy: '谍战',
+  Military: '军旅',
+  Revenge: '复仇',
+  Comedy: '喜剧',
+  Fantasy: '奇幻',
+  'Sci-Fi': '科幻',
+  Business: '商战',
+  Medical: '医疗',
+  Legal: '律政',
+  Sport: '体育',
+  Danmei: '耽改',
 }
 
 // A drama stores every genre it matched, strongest first; past this many they are mostly weak matches
