@@ -6,6 +6,7 @@ import { accentStyle, zhNumber } from '../accent'
 import DramaCard from '../components/DramaCard'
 import Poster from '../components/Poster'
 import { MOODS } from '../moods'
+import { GENRES, GENRE_ZH } from '../genres'
 import AirBadge from '../components/AirBadge'
 import { airLine, newEpisodes, watchableEpisodes } from '../airing'
 
@@ -234,6 +235,21 @@ function Home() {
             </div>
           </section>
         )}
+
+        <section>
+          <div className="section-head">
+            <h2>Browse by genre</h2>
+            <span className="section-zh">类型</span>
+          </div>
+          <div className="genre-grid">
+            {GENRES.map((g) => (
+              <Link key={g} to={`/discover?genre=${encodeURIComponent(g)}`} className="genre-tile">
+                <span className="genre-tile-zh">{GENRE_ZH[g]}</span>
+                <span className="genre-tile-en">{g}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {(watching.length > 0 || renewal) && (
           <section>

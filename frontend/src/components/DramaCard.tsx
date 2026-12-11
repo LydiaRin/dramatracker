@@ -18,6 +18,9 @@ function DramaCard({ drama, rank }: { drama: Drama; rank?: number }) {
       <div className={rank !== undefined ? 'card-text with-rank' : 'card-text'}>
         <div className="card-title">{drama.title}</div>
         {drama.original_title && <div className="card-zh">{drama.original_title}</div>}
+        {drama.categories && drama.categories.length > 0 && (
+          <div className="card-genres">{drama.categories.slice(0, 2).join(' · ')}</div>
+        )}
       </div>
     </Link>
   )

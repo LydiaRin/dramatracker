@@ -7,6 +7,7 @@ import { accentStyle, zhNumber } from '../accent'
 import Poster from '../components/Poster'
 import AirBadge from '../components/AirBadge'
 import KeywordTags from '../components/KeywordTags'
+import { GENRE_ZH } from '../genres'
 import { airLine, airRange, newEpisodes, runtimeLabel, watchableEpisodes } from '../airing'
 import './DramaPage.css'
 
@@ -182,11 +183,19 @@ function DramaPage({ id }: { id: number }) {
           <div className="hero-text">
             <div className="drama-tags">
               <AirBadge drama={drama} />
-              {genres.map((g) => (
-                <span key={g} className="drama-tag caps">
-                  {g}
-                </span>
-              ))}
+              {/* Our C-drama genres link to the deck filtered on them; TMDB's broad genres only if we have none */}
+              {drama.categories && drama.categories.length > 0
+                ? drama.categories.map((g) => (
+                    <Link key={g} to={`/discover?genre=${encodeURIComponent(g)}`} className="drama-tag genre-tag caps">
+                      {GENRE_ZH[g] && <span className="genre-zh">{GENRE_ZH[g]}</span>}
+                      {g}
+                    </Link>
+                  ))
+                : genres.map((g) => (
+                    <span key={g} className="drama-tag caps">
+                      {g}
+                    </span>
+                  ))}
               {total && <span className="drama-tag caps">{total} episodes</span>}
               {runtimeLabel(drama) && <span className="drama-tag caps">{runtimeLabel(drama)} per episode</span>}
               {airRange(drama) && <span className="drama-tag caps">{airRange(drama)}</span>}
