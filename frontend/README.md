@@ -1,75 +1,78 @@
-# React + TypeScript + Vite
+# DramaTracker frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The web interface for DramaTracker, built with React 19, TypeScript, Vite and React Router.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the [backend](../backend/README.md) first, then from `frontend/`:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open http://localhost:5173. The backend only accepts requests from that address, so if Vite picks another port, free 5173 and restart.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Serve the built app (on another port, so add it to the backend's CORS list first) |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The API is expected at `http://localhost:8000`. To change that, create `frontend/.env.local`:
+
+```ini
+VITE_API_URL=http://localhost:9000
+```
+
+## Pages
+
+| URL | File | What it does |
+| --- | --- | --- |
+| `/` | `Home.tsx` | Tonight's drama, recommendations, queue and next renewal |
+| `/discover` | `Discover.tsx` | The swipe deck and mood steering |
+| `/watchlist` | `Watchlist.tsx` | Dramas you're watching, have queued or finished |
+| `/drama/:id` | `DramaPage.tsx` | One drama: details, progress and AI questions |
+| `/subscriptions` | `Subscriptions.tsx` | Streaming subscriptions and renewal dates |
+
+Two links can carry a setting: `/discover?mood=<text>` opens the deck steered to a mood, and `/watchlist?tab=watching|planned|done` opens a tab.
+
+## Structure
 
 ```
+src/
+  main.tsx       entry point
+  App.tsx        routes
+  api.ts         every backend call, and the types they return
+  accent.ts      per-drama colours and Chinese numerals
+  moods.ts       the preset moods
+  index.css      theme variables and base styles
+  App.css        shared styles
+  pages/         one component per page, some with their own CSS
+  components/    Layout, SearchBox, Poster, DramaCard
+```
+
+`HeroArt.tsx` is an ink-wash illustration that isn't currently used.
+
+## Conventions
+
+- **API calls:** always go through `api` in `api.ts`. Its types mirror the backend's `schemas.py`, so update both together.
+- **State:** each page loads its own data with React hooks. There is no global store.
+- **AI calls:** `setDirection`, `ask` and `reason` can take 10–30 seconds on CPU, so show a loading state.
+
+## Styling
+
+The theme is "Cinema Noir": near-black, with one strong colour per drama. It's plain CSS, and the theme colours and fonts are variables at the top of `index.css`.
+
+The backend picks each drama's colour from its poster. To apply it, put `accentStyle` on a wrapper and use the variables inside:
+
+```tsx
+<section style={accentStyle(drama.accent)}>
+```
+
+```css
+.button { background: var(--accent); color: var(--on-accent); }
+```
+
+`--on-accent` is a text colour that stays readable on the accent. Dramas without a colour fall back to red.
