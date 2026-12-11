@@ -5,7 +5,7 @@ import { api, errorText, posterUrl } from '../api'
 import { accentStyle, zhNumber } from '../accent'
 import AirBadge from '../components/AirBadge'
 import { keywordList } from '../keywords'
-import { GENRES, GENRE_ZH } from '../genres'
+import { GENRES, GENRE_ZH, genreQuery, toggleGenre } from '../genres'
 import { airLine, runtimeLabel } from '../airing'
 import type { Choice, DeckOrder, Direction, Drama } from '../api'
 import Poster from '../components/Poster'
@@ -163,8 +163,9 @@ function Discover() {
   const [params, setParams] = useSearchParams()
   // A mood picked on Home arrives as ?mood=..., and becomes the deck's direction
   const moodFromHome = params.get('mood')
-  // A genre picked here, on a drama page or on Home narrows the deck to that genre
-  const genre = params.get('genre')
+  // Genres picked here or on the genre browser narrow the deck to dramas that have all of them
+  const genres = params.getAll('genre')
+  const genreKey = genres.join('|') // a stable value for the effect below
 
   const [order, setOrder] = useState<DeckOrder>('for_you')
   const [deck, setDeck] = useState<Drama[]>([])
@@ -189,7 +190,7 @@ function Discover() {
 
   function fetchDeck(which: DeckOrder, keepFront: boolean) {
     const id = ++deckRequest.current
-    return api.deck(BATCH, which, genre).then((fresh) => {
+    return api.deck(BATCH, which, genres).then((fresh) => {
       if (id !== deckRequest.current) return
       setDeck((current) => {
         // Keep the card she is looking at; re-rank everything behind it with the new taste
@@ -206,13 +207,12 @@ function Discover() {
       .catch((e) => setError(errorText(e)))
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, genre])
+  }, [order, genreKey])
 
-  function changeGenre(next: string | null) {
-    if (next === genre) return
+  function changeGenres(next: string[]) {
     setLoading(true)
     setDeck([])
-    setParams(next ? { genre: next } : {}, { replace: true })
+    setParams(new URLSearchParams(genreQuery(next)), { replace: true })
   }
 
   // Current direction; or, when coming from a Home mood, set that mood as the direction
@@ -222,7 +222,7 @@ function Discover() {
         .setDirection(moodFromHome)
         .then((d) => {
           setDirection(d)
-          setParams(genre ? { genre } : {}, { replace: true }) // drop the mood, keep a genre filter
+          setParams(new URLSearchParams(genreQuery(genres)), { replace: true }) // drop the mood, keep the genre filter
           return fetchDeck('for_you', false)
         })
         .catch((e) => setError(errorText(e)))
@@ -487,16 +487,16 @@ function Discover() {
       </section>
 
       <div className="genre-filter" role="group" aria-label="Filter the deck by genre">
-        <button type="button" className={genre ? 'genre-chip' : 'genre-chip active'} onClick={() => changeGenre(null)}>
+        <button type="button" className={genres.length ? 'genre-chip' : 'genre-chip active'} onClick={() => changeGenres([])}>
           All genres
         </button>
         {GENRES.map((g) => (
           <button
             key={g}
             type="button"
-            className={genre === g ? 'genre-chip active' : 'genre-chip'}
-            onClick={() => changeGenre(genre === g ? null : g)}
-            aria-pressed={genre === g}
+            className={genres.includes(g) ? 'genre-chip active' : 'genre-chip'}
+            onClick={() => changeGenres(toggleGenre(genres, g))}
+            aria-pressed={genres.includes(g)}
           >
             <span className="genre-zh">{GENRE_ZH[g]}</span>
             {g}
@@ -509,7 +509,7 @@ function Discover() {
       {!card && loading && <p className="muted">Shuffling the deck…</p>}
       {!card && !loading && (
         <p className="muted">
-          {genre ? `No more ${genre} dramas to sort. Try another genre.` : 'You have classified every drama in the catalog.'}
+          {genres.length ? `No more ${genres.join(' + ')} dramas to sort. Try fewer genres.` : 'You have classified every drama in the catalog.'}
         </p>
       )}
 

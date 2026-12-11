@@ -1,4 +1,4 @@
-import { Routes, Route, useParams } from 'react-router-dom'
+import { Routes, Route, Navigate, useParams } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Discover from './pages/Discover'
@@ -9,10 +9,10 @@ import GenrePage from './pages/GenrePage'
 import './App.css'
 
 // key = id, so moving from one drama page to another starts with fresh state
-// Same idea for genres: switching genre resets the list
-function GenreRoute() {
+// Old single-genre links (/genre/Romance) open the genre browser with that genre picked
+function GenreRedirect() {
   const { name } = useParams()
-  return <GenrePage key={name} genre={name ?? ''} />
+  return <Navigate to={`/browse?genre=${encodeURIComponent(name ?? '')}`} replace />
 }
 
 function DramaRoute() {
@@ -29,7 +29,8 @@ function App() {
         <Route path="discover" element={<Discover />} />
         <Route path="watchlist" element={<Watchlist />} />
         <Route path="drama/:id" element={<DramaRoute />} />
-        <Route path="genre/:name" element={<GenreRoute />} />
+        <Route path="browse" element={<GenrePage />} />
+        <Route path="genre/:name" element={<GenreRedirect />} />
         <Route path="subscriptions" element={<Subscriptions />} />
       </Route>
     </Routes>

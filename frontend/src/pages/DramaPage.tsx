@@ -7,7 +7,7 @@ import { accentStyle, zhNumber } from '../accent'
 import Poster from '../components/Poster'
 import AirBadge from '../components/AirBadge'
 import KeywordTags from '../components/KeywordTags'
-import { GENRE_ZH } from '../genres'
+import { GENRE_ZH, SHOWN_GENRES } from '../genres'
 import { airLine, airRange, newEpisodes, runtimeLabel, watchableEpisodes } from '../airing'
 import './DramaPage.css'
 
@@ -183,10 +183,10 @@ function DramaPage({ id }: { id: number }) {
           <div className="hero-text">
             <div className="drama-tags">
               <AirBadge drama={drama} />
-              {/* Our C-drama genres link to their genre page; TMDB's broad genres only if we have none */}
+              {/* Our C-drama genres (strongest few) link to the genre browser; TMDB's broad genres only if we have none */}
               {drama.categories && drama.categories.length > 0
-                ? drama.categories.map((g) => (
-                    <Link key={g} to={`/genre/${encodeURIComponent(g)}`} className="drama-tag genre-tag caps">
+                ? drama.categories.slice(0, SHOWN_GENRES).map((g) => (
+                    <Link key={g} to={`/browse?genre=${encodeURIComponent(g)}`} className="drama-tag genre-tag caps">
                       {GENRE_ZH[g] && <span className="genre-zh">{GENRE_ZH[g]}</span>}
                       {g}
                     </Link>

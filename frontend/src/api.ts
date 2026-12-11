@@ -1,5 +1,6 @@
 // Every call to the FastAPI backend goes through this file, so pages never build URLs themselves.
 // If an endpoint changes in the backend, this is the only frontend file to update.
+import { genreQuery } from './genres'
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const POSTER_BASE = 'https://image.tmdb.org/t/p/w500'
@@ -114,8 +115,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
-  deck: (limit = 20, order: DeckOrder = 'for_you', genre: string | null = null) =>
-    request<Drama[]>('GET', `/discover?limit=${limit}&order=${order}${genre ? `&genre=${encodeURIComponent(genre)}` : ''}`),
+  // Genres narrow the deck to dramas that have all of them
+  deck: (limit = 20, order: DeckOrder = 'for_you', genres: readonly string[] = []) =>
+    request<Drama[]>('GET', `/discover?limit=${limit}&order=${order}${genres.length ? `&${genreQuery(genres)}` : ''}`),
   classify: (dramaId: number, choice: Choice) => request<void>('POST', `/discover/${dramaId}`, { choice }),
   undoDismissal: (dramaId: number) => request<void>('DELETE', `/discover/${dramaId}`),
 
@@ -136,8 +138,8 @@ export const api = {
   addToList: (tmdbId: number) => request<WatchlistEntry>('POST', `/watchlist/${tmdbId}`),
 
   search: (q: string) => request<SearchResult[]>('GET', `/dramas/search?q=${encodeURIComponent(q)}`),
-  // Every drama in the catalog with one of our genres, best-rated first
-  byGenre: (genre: string) => request<Drama[]>('GET', `/dramas?genre=${encodeURIComponent(genre)}`),
+  // Every drama in the catalog that has all these genres, best-rated first
+  byGenres: (genres: readonly string[]) => request<Drama[]>('GET', `/dramas?${genreQuery(genres)}`),
   drama: (dramaId: number) => request<Drama>('GET', `/dramas/${dramaId}`),
   dramaPlatforms: (dramaId: number) => request<DramaPlatform[]>('GET', `/dramas/${dramaId}/platforms`),
   // Saves a TMDB drama to the catalog (posters, synopsis, platforms, embedding) without listing it

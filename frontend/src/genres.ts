@@ -27,3 +27,16 @@ export const GENRE_ZH: Record<string, string> = {
   Sport: '体育',
   Thriller: '惊悚',
 }
+
+// A drama stores every genre it matched, strongest first; past this many they are mostly weak matches
+export const SHOWN_GENRES = 5
+
+// Genre filters live in the URL as ?genre=Romance&genre=Xianxia (dramas must have all of them)
+export function genreQuery(genres: readonly string[]): string {
+  return genres.map((g) => `genre=${encodeURIComponent(g)}`).join('&')
+}
+
+// Add the genre if it isn't picked yet, remove it if it is
+export function toggleGenre(genres: readonly string[], g: string): string[] {
+  return genres.includes(g) ? genres.filter((x) => x !== g) : [...genres, g]
+}

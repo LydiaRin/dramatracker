@@ -3,8 +3,9 @@
 .gp-head h1 { font-size: 40px; }
 .gp-head-zh { font-size: 46px; line-height: 1; color: var(--seal); }
 .gp-swipe { margin-left: auto; }
-.genre-filter.gp-switch { margin: 0 0 32px; }
-.gp-switch .genre-chip { text-decoration: none; }
+.gp-hint { font-size: 13px; margin: 0 0 10px; }
+.genre-filter.gp-switch { margin: 0 0 32px; flex-wrap: wrap; overflow: visible; }
+@media (max-width: 700px) { .genre-filter.gp-switch { flex-wrap: nowrap; overflow-x: auto; } }
 @media (max-width: 700px) {
   .gp-swipe { margin-left: 0; width: 100%; text-align: center; }
 }
