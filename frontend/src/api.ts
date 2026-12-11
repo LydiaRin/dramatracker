@@ -136,6 +136,8 @@ export const api = {
   addToList: (tmdbId: number) => request<WatchlistEntry>('POST', `/watchlist/${tmdbId}`),
 
   search: (q: string) => request<SearchResult[]>('GET', `/dramas/search?q=${encodeURIComponent(q)}`),
+  // Every drama in the catalog with one of our genres, best-rated first
+  byGenre: (genre: string) => request<Drama[]>('GET', `/dramas?genre=${encodeURIComponent(genre)}`),
   drama: (dramaId: number) => request<Drama>('GET', `/dramas/${dramaId}`),
   dramaPlatforms: (dramaId: number) => request<DramaPlatform[]>('GET', `/dramas/${dramaId}/platforms`),
   // Saves a TMDB drama to the catalog (posters, synopsis, platforms, embedding) without listing it

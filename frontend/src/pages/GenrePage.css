@@ -1,0 +1,10 @@
+.container.genre-page { padding-top: 32px; padding-bottom: 80px; }
+.gp-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+.gp-head h1 { font-size: 40px; }
+.gp-head-zh { font-size: 46px; line-height: 1; color: var(--seal); }
+.gp-swipe { margin-left: auto; }
+.genre-filter.gp-switch { margin: 0 0 32px; }
+.gp-switch .genre-chip { text-decoration: none; }
+@media (max-width: 700px) {
+  .gp-swipe { margin-left: 0; width: 100%; text-align: center; }
+}

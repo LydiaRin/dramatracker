@@ -183,10 +183,10 @@ function DramaPage({ id }: { id: number }) {
           <div className="hero-text">
             <div className="drama-tags">
               <AirBadge drama={drama} />
-              {/* Our C-drama genres link to the deck filtered on them; TMDB's broad genres only if we have none */}
+              {/* Our C-drama genres link to their genre page; TMDB's broad genres only if we have none */}
               {drama.categories && drama.categories.length > 0
                 ? drama.categories.map((g) => (
-                    <Link key={g} to={`/discover?genre=${encodeURIComponent(g)}`} className="drama-tag genre-tag caps">
+                    <Link key={g} to={`/genre/${encodeURIComponent(g)}`} className="drama-tag genre-tag caps">
                       {GENRE_ZH[g] && <span className="genre-zh">{GENRE_ZH[g]}</span>}
                       {g}
                     </Link>

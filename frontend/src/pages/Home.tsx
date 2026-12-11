@@ -243,7 +243,7 @@ function Home() {
           </div>
           <div className="genre-grid">
             {GENRES.map((g) => (
-              <Link key={g} to={`/discover?genre=${encodeURIComponent(g)}`} className="genre-tile">
+              <Link key={g} to={`/genre/${encodeURIComponent(g)}`} className="genre-tile">
                 <span className="genre-tile-zh">{GENRE_ZH[g]}</span>
                 <span className="genre-tile-en">{g}</span>
               </Link>
