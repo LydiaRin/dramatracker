@@ -17,10 +17,27 @@ export type Drama = {
   genres?: string | null
   backdrop_path?: string | null   // wide TMDB image, used behind the Home hero
   accent?: string | null          // the poster's main colour as "#RRGGBB", computed by the backend
+  // Airing info, worked out by the backend from TMDB (refreshed by scripts/refresh_airing.py)
+  runtime_minutes?: number | null
+  air_status?: AirStatus | null
+  first_air_date?: string | null  // "YYYY-MM-DD"
+  last_air_date?: string | null
+  episodes_aired?: number | null
+  next_episode_number?: number | null
+  next_episode_date?: string | null
   last_synced_at: string
 }
 
-export type Platform = { id: number; name: string }
+export type AirStatus = 'complete' | 'airing' | 'upcoming'
+
+export type Platform = { id: number; name: string; logo_path?: string | null }
+
+// One "where to watch" line: TMDB/JustWatch provider data stored in drama_platforms
+export type DramaPlatform = {
+  type: 'flatrate' | 'ads' | 'free' | 'buy' | 'rent' | string
+  region: string
+  platform: Platform
+}
 
 export type WatchlistEntry = {
   id: number
@@ -59,6 +76,10 @@ export type Direction = { direction: string | null; description: string | null }
 // TMDB stores only the end of the image path; the size (w342) is chosen here
 export function posterUrl(path: string | null): string | null {
   return path ? POSTER_BASE + path : null
+}
+
+export function logoUrl(path: string | null | undefined): string | null {
+  return path ? 'https://image.tmdb.org/t/p/w92' + path : null
 }
 
 export function backdropUrl(path: string | null | undefined): string | null {
@@ -113,6 +134,7 @@ export const api = {
 
   search: (q: string) => request<SearchResult[]>('GET', `/dramas/search?q=${encodeURIComponent(q)}`),
   drama: (dramaId: number) => request<Drama>('GET', `/dramas/${dramaId}`),
+  dramaPlatforms: (dramaId: number) => request<DramaPlatform[]>('GET', `/dramas/${dramaId}/platforms`),
   // Saves a TMDB drama to the catalog (posters, synopsis, platforms, embedding) without listing it
   addToCatalog: (tmdbId: number) => request<Drama>('POST', `/dramas/${tmdbId}`),
 

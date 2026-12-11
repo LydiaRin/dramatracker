@@ -3,6 +3,8 @@ import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorText, posterUrl } from '../api'
 import { accentStyle, zhNumber } from '../accent'
+import AirBadge from '../components/AirBadge'
+import { airLine, runtimeLabel } from '../airing'
 import type { Choice, DeckOrder, Direction, Drama } from '../api'
 import Poster from '../components/Poster'
 import { MOODS } from '../moods'
@@ -493,6 +495,7 @@ function Discover() {
             <i className="corner c2" />
             <i className="corner c3" />
             <i className="corner c4" />
+            {card.air_status && card.air_status !== 'complete' && <AirBadge drama={card} className="card-badge stage-badge" />}
             <SwipeCard key={card.id} drama={card} onSwipe={choose} disabled={saving} />
           </div>
 
@@ -513,6 +516,9 @@ function Discover() {
               ))}
             </div>
 
+            {(runtimeLabel(card) || airLine(card)) && (
+              <p className="muted small swipe-airinfo">{[runtimeLabel(card) && `${runtimeLabel(card)} episodes`, airLine(card)].filter(Boolean).join(' · ')}</p>
+            )}
             <Link to={`/drama/${card.id}`} className="link-btn details-link">
               Full details →
             </Link>

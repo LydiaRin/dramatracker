@@ -6,6 +6,8 @@ import { accentStyle, zhNumber } from '../accent'
 import DramaCard from '../components/DramaCard'
 import Poster from '../components/Poster'
 import { MOODS } from '../moods'
+import AirBadge from '../components/AirBadge'
+import { airLine, newEpisodes, watchableEpisodes } from '../airing'
 
 type Renewal = { sub: Subscription; daysLeft: number }
 
@@ -49,7 +51,12 @@ function ContinueItem({ entry }: { entry: WatchlistEntry }) {
       <Poster path={entry.drama.poster_path} title={entry.drama.title} fallback={entry.drama.original_title} className="mini-poster" />
       <div className="continue-text">
         <span className="continue-title">{entry.drama.title}</span>
-        <span className="muted small">{progressLabel(entry)}</span>
+        <span className="muted small">
+          {progressLabel(entry)}
+          {newEpisodes(entry.drama, entry.current_episode) > 0 && (
+            <span className="new-tag">{newEpisodes(entry.drama, entry.current_episode)} new</span>
+          )}
+        </span>
         <ProgressBar entry={entry} />
       </div>
     </Link>
@@ -61,6 +68,10 @@ function Hero({ entry, onEpisode }: { entry: WatchlistEntry; onEpisode: () => vo
   const d = entry.drama
   const total = d.total_episodes
   const finished = total !== null && entry.current_episode >= total
+  // Airing and already at the latest episode: nothing to watch until the next one airs
+  const watchable = watchableEpisodes(d)
+  const caughtUp = !finished && watchable !== null && entry.current_episode >= watchable
+  const air = airLine(d)
   const backdrop = backdropUrl(d.backdrop_path)
   const art = backdrop ?? posterUrl(d.poster_path)
   const planned = entry.status === 'planned'
@@ -73,6 +84,7 @@ function Hero({ entry, onEpisode }: { entry: WatchlistEntry; onEpisode: () => vo
           <div className="hero-kicker">
             <span className="seal">今晚</span>
             <span className="caps">{planned ? 'Tonight · start something new' : 'Tonight · continue where you left off'}</span>
+            <AirBadge drama={d} />
           </div>
           <h1 className="hero-title">{d.title}</h1>
           {d.overview && <p className="hero-sub">{d.overview}</p>}
@@ -83,9 +95,10 @@ function Hero({ entry, onEpisode }: { entry: WatchlistEntry; onEpisode: () => vo
             </span>
             <ProgressBar entry={entry} />
           </div>
+          {air && <p className="hero-air">{air}</p>}
           <div className="hero-actions">
-            <button type="button" className="btn btn-accent" onClick={onEpisode} disabled={finished}>
-              {finished ? 'Finished' : '+1 episode'}
+            <button type="button" className="btn btn-accent" onClick={onEpisode} disabled={finished || caughtUp}>
+              {finished ? 'Finished' : caughtUp ? (d.air_status === 'upcoming' ? 'Not out yet' : 'Caught up') : '+1 episode'}
             </button>
             <Link to={`/drama/${d.id}`} className="btn">
               Details
@@ -156,7 +169,10 @@ function Home() {
     api.direction().then(setDirection).catch(() => {})
   }, [])
 
-  const watching = watchlist.filter((e) => e.status === 'watching')
+  // Dramas with new episodes out come first, so the hero and the strip show what is ready to watch
+  const watching = watchlist
+    .filter((e) => e.status === 'watching')
+    .sort((a, b) => newEpisodes(b.drama, b.current_episode) - newEpisodes(a.drama, a.current_episode))
   // "planned" entries are what she picked as "Want to watch" in the deck
   const queue = watchlist.filter((e) => e.status === 'planned')
   const nextUp = watching[0] ?? queue[0] ?? null
