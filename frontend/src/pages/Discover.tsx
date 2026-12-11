@@ -5,6 +5,7 @@ import { api, errorText, posterUrl } from '../api'
 import { accentStyle, zhNumber } from '../accent'
 import AirBadge from '../components/AirBadge'
 import { keywordList } from '../keywords'
+import { GENRES, GENRE_ZH } from '../genres'
 import { airLine, runtimeLabel } from '../airing'
 import type { Choice, DeckOrder, Direction, Drama } from '../api'
 import Poster from '../components/Poster'
@@ -101,7 +102,8 @@ function SwipeCard({ drama, onSwipe, disabled }: { drama: Drama; onSwipe: (c: Ch
     window.setTimeout(() => onSwipe(choice), 200)
   }
 
-  const meta = [drama.total_episodes ? `${drama.total_episodes} episodes` : null, drama.genres].filter(Boolean).join(' · ')
+  const genreText = drama.categories?.length ? drama.categories.slice(0, 3).join(', ') : drama.genres
+  const meta = [drama.total_episodes ? `${drama.total_episodes} episodes` : null, genreText].filter(Boolean).join(' · ')
   const pointing = drag.active || drag.leaving ? dragChoice(drag.x, drag.y) : null
   const stamp = pointing ? CHOICES.find((c) => c.choice === pointing) : null
   const moved = drag.active || drag.leaving || drag.x !== 0 || drag.y !== 0
@@ -161,6 +163,8 @@ function Discover() {
   const [params, setParams] = useSearchParams()
   // A mood picked on Home arrives as ?mood=..., and becomes the deck's direction
   const moodFromHome = params.get('mood')
+  // A genre picked here, on a drama page or on Home narrows the deck to that genre
+  const genre = params.get('genre')
 
   const [order, setOrder] = useState<DeckOrder>('for_you')
   const [deck, setDeck] = useState<Drama[]>([])
@@ -185,7 +189,7 @@ function Discover() {
 
   function fetchDeck(which: DeckOrder, keepFront: boolean) {
     const id = ++deckRequest.current
-    return api.deck(BATCH, which).then((fresh) => {
+    return api.deck(BATCH, which, genre).then((fresh) => {
       if (id !== deckRequest.current) return
       setDeck((current) => {
         // Keep the card she is looking at; re-rank everything behind it with the new taste
@@ -196,12 +200,20 @@ function Discover() {
     })
   }
 
-  // First load, and again whenever the order toggle changes
+  // First load, and again whenever the order toggle or the genre filter changes
   useEffect(() => {
     fetchDeck(order, false)
       .catch((e) => setError(errorText(e)))
       .finally(() => setLoading(false))
-  }, [order])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order, genre])
+
+  function changeGenre(next: string | null) {
+    if (next === genre) return
+    setLoading(true)
+    setDeck([])
+    setParams(next ? { genre: next } : {}, { replace: true })
+  }
 
   // Current direction; or, when coming from a Home mood, set that mood as the direction
   useEffect(() => {
@@ -210,7 +222,7 @@ function Discover() {
         .setDirection(moodFromHome)
         .then((d) => {
           setDirection(d)
-          setParams({}, { replace: true })
+          setParams(genre ? { genre } : {}, { replace: true }) // drop the mood, keep a genre filter
           return fetchDeck('for_you', false)
         })
         .catch((e) => setError(errorText(e)))
@@ -474,10 +486,32 @@ function Discover() {
         </div>
       </section>
 
+      <div className="genre-filter" role="group" aria-label="Filter the deck by genre">
+        <button type="button" className={genre ? 'genre-chip' : 'genre-chip active'} onClick={() => changeGenre(null)}>
+          All genres
+        </button>
+        {GENRES.map((g) => (
+          <button
+            key={g}
+            type="button"
+            className={genre === g ? 'genre-chip active' : 'genre-chip'}
+            onClick={() => changeGenre(genre === g ? null : g)}
+            aria-pressed={genre === g}
+          >
+            <span className="genre-zh">{GENRE_ZH[g]}</span>
+            {g}
+          </button>
+        ))}
+      </div>
+
       {error && <p className="error-banner">{error}</p>}
 
       {!card && loading && <p className="muted">Shuffling the deck…</p>}
-      {!card && !loading && <p className="muted">You have classified every drama in the catalog.</p>}
+      {!card && !loading && (
+        <p className="muted">
+          {genre ? `No more ${genre} dramas to sort. Try another genre.` : 'You have classified every drama in the catalog.'}
+        </p>
+      )}
 
       {card && (
         <div className="discover-body">

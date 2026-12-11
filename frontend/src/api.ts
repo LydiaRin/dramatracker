@@ -15,7 +15,8 @@ export type Drama = {
   poster_path: string | null
   overview?: string | null
   genres?: string | null
-  keywords?: string | null        // TMDB keywords, "romance, xianxia, revenge" (TMDB's TV genres have no Romance)
+  keywords?: string | null
+  categories?: string[] | null    // our C-drama genres, strongest first ("Romance", "Xianxia"…)        // TMDB keywords, "romance, xianxia, revenge" (TMDB's TV genres have no Romance)
   backdrop_path?: string | null   // wide TMDB image, used behind the Home hero
   accent?: string | null          // the poster's main colour as "#RRGGBB", computed by the backend
   // Airing info, worked out by the backend from TMDB (refreshed by scripts/refresh_airing.py)
@@ -113,7 +114,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
-  deck: (limit = 20, order: DeckOrder = 'for_you') => request<Drama[]>('GET', `/discover?limit=${limit}&order=${order}`),
+  deck: (limit = 20, order: DeckOrder = 'for_you', genre: string | null = null) =>
+    request<Drama[]>('GET', `/discover?limit=${limit}&order=${order}${genre ? `&genre=${encodeURIComponent(genre)}` : ''}`),
   classify: (dramaId: number, choice: Choice) => request<void>('POST', `/discover/${dramaId}`, { choice }),
   undoDismissal: (dramaId: number) => request<void>('DELETE', `/discover/${dramaId}`),
 

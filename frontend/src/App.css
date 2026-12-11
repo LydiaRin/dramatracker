@@ -312,3 +312,30 @@ kbd {
 }
 .keyword-more:hover { color: var(--ink); border-color: var(--ink); }
 .swipe-side .keyword-tags { margin-top: 0; }
+
+/* ---------- Our C-drama genres ---------- */
+.genre-zh { font-family: var(--brush); font-size: 15px; letter-spacing: 0; color: var(--accent); margin-right: 6px; font-weight: 400; }
+.genre-tag { display: inline-flex; align-items: center; color: var(--ink); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.genre-tag:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.card-genres { font-size: 11px; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+/* Deck filter: one scrollable row of chips */
+.genre-filter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -14px 0 30px; padding-bottom: 2px; }
+.genre-chip {
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center;
+  background: rgba(8, 8, 10, 0.55); color: var(--ink-soft); border: 1px solid var(--line);
+}
+.genre-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+.genre-chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.genre-chip.active .genre-zh { color: var(--on-accent); }
+
+/* Home: genre tiles */
+.genre-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.genre-tile {
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.genre-tile:hover { border-color: var(--accent); color: var(--ink); }
+.genre-tile-zh { font-family: var(--brush); font-size: 28px; line-height: 1; color: var(--accent); white-space: nowrap; }
+.genre-tile-en { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
