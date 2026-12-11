@@ -58,6 +58,7 @@ def upsert_drama(db: Session, data: dict) -> Drama:
         pass  # keep the old colour (or none); the next sync tries again
     drama.overview = data.get("overview") or None
     drama.genres = ", ".join(g["name"] for g in data.get("genres", [])) or None
+    drama.keywords = ", ".join(k["name"] for k in data.get("keywords", {}).get("results", [])) or None
     if drama.overview:
         try:
             drama.embedding = embed(embedding_text(drama))

@@ -25,6 +25,5 @@ def explain(prompt: str) -> str:
     resp.raise_for_status()
     return resp.json()["message"]["content"].strip()
 
-
 def embedding_text(drama) -> str:
-    return f"{drama.title}. Genres: {drama.genres}. {drama.overview}"
+    return f"{drama.title}. Genres: {drama.genres}. Keywords: {drama.keywords}. {drama.overview}"

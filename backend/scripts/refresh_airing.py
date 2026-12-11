@@ -8,10 +8,7 @@ from services.catalog import upsert_drama
 def main():
     db = SessionLocal()
     try:
-        dramas = db.scalars(select(Drama).where(or_(
-                    Drama.air_status.in_(["airing", "upcoming"]),
-                    Drama.air_status.is_(None),
-                ))).all()
+        dramas = db.scalars(select(Drama).where(Drama.keywords.is_(None))).all()
         for i, drama in enumerate (dramas, 1):
             try: 
                 upsert_drama(db, get_drama(drama.tmdb_id))

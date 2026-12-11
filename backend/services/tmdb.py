@@ -38,7 +38,11 @@ def search_tmdb(query):
 
 
 def get_drama(tmdb_id):
-    response = client.get(f"{BASE_URL}/tv/{tmdb_id}", headers=HEADERS)
+    response = client.get(
+        f"{BASE_URL}/tv/{tmdb_id}",
+        headers=HEADERS,
+        params={"append_to_response": "keywords"},
+    )
     response.raise_for_status()
     return response.json()
 

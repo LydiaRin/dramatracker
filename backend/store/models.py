@@ -23,6 +23,7 @@ class Drama(Base):
     poster_path: Mapped[str | None]
     overview: Mapped[str | None] =mapped_column(Text)
     genres: Mapped[str | None]
+    keywords: Mapped[str | None] = mapped_column(Text)   # TMDB keywords, "romance, xianxia, revenge"
     embedding: Mapped[list[float] | None] = mapped_column(Vector(1024))
     backdrop_path: Mapped[str | None]                     # wide TMDB image for the Home hero
     accent: Mapped[str | None] = mapped_column(String(7))  # poster's main colour, "#RRGGBB"
