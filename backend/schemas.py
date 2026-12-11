@@ -15,6 +15,7 @@ class DramaOut(BaseModel):
     overview: str | None = None    # shown on the deck card so she can decide
     genres: str | None = None
     keywords: str | None = None
+    categories: list[str] | None = None
     backdrop_path: str | None = None
     accent: str | None = None
     runtime_minutes: int | None = None

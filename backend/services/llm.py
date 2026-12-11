@@ -27,3 +27,4 @@ def explain(prompt: str) -> str:
 
 def embedding_text(drama) -> str:
     return f"{drama.title}. Genres: {drama.genres}. Keywords: {drama.keywords}. {drama.overview}"
+

@@ -8,6 +8,7 @@ from store.models import Drama, Platform, DramaPlatform
 from services.tmdb import get_drama, get_watch_providers
 from services.llm import embedding_text, embed
 from services.accent import poster_accent
+from services.genres import classify
 
 def get_or_create_platform(db: Session, tmdb_provider_id: int, name: str, logo_path: str | None):
     existing = db.scalar(select(Platform).where(Platform.tmdb_provider_id == tmdb_provider_id))
@@ -59,6 +60,10 @@ def upsert_drama(db: Session, data: dict) -> Drama:
     drama.overview = data.get("overview") or None
     drama.genres = ", ".join(g["name"] for g in data.get("genres", [])) or None
     drama.keywords = ", ".join(k["name"] for k in data.get("keywords", {}).get("results", [])) or None
+    try:
+        drama.categories = classify(drama)
+    except httpx.HTTPError:
+        pass   # qwen unreachable and no keyword matched: scripts/classify.py fills it later
     if drama.overview:
         try:
             drama.embedding = embed(embedding_text(drama))

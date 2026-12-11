@@ -1,6 +1,7 @@
 from datetime import datetime, timezone, date
 from sqlalchemy import Integer, String, DateTime, ForeignKey, UniqueConstraint, Date, Boolean, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import ARRAY
 from pgvector.sqlalchemy import Vector
 
 class Base(DeclarativeBase):
@@ -23,6 +24,7 @@ class Drama(Base):
     poster_path: Mapped[str | None]
     overview: Mapped[str | None] =mapped_column(Text)
     genres: Mapped[str | None]
+    categories: Mapped[list[str] | None] = mapped_column(ARRAY(String))  
     keywords: Mapped[str | None] = mapped_column(Text)   # TMDB keywords, "romance, xianxia, revenge"
     embedding: Mapped[list[float] | None] = mapped_column(Vector(1024))
     backdrop_path: Mapped[str | None]                     # wide TMDB image for the Home hero
