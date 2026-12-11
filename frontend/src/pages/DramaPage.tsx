@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { api, backdropUrl, errorText, posterUrl } from '../api'
-import type { Choice, Drama, Platform, WatchlistEntry } from '../api'
+import { api, backdropUrl, errorText, logoUrl, posterUrl } from '../api'
+import type { Choice, Drama, DramaPlatform, Platform, WatchlistEntry } from '../api'
 import { accentStyle, zhNumber } from '../accent'
 import Poster from '../components/Poster'
+import AirBadge from '../components/AirBadge'
+import { airLine, airRange, newEpisodes, runtimeLabel, watchableEpisodes } from '../airing'
 import './DramaPage.css'
 
 const STATUSES = [
@@ -22,10 +24,50 @@ const ADD: { choice: Choice; label: string; zh: string }[] = [
 
 type QA = { q: string; a: string | null; error?: string }
 
+// How TMDB/JustWatch label an offer, in the order a viewer cares about
+const OFFER_ORDER = ['flatrate', 'free', 'ads', 'rent', 'buy']
+const OFFER_LABEL: Record<string, string> = {
+  flatrate: 'With a subscription',
+  free: 'Free',
+  ads: 'Free with ads',
+  rent: 'Rent',
+  buy: 'Buy',
+}
+
+function WhereToWatch({ offers }: { offers: DramaPlatform[] }) {
+  if (offers.length === 0) {
+    return <p className="muted small">No streaming offer known for the US yet.</p>
+  }
+  const types = [...new Set(offers.map((o) => o.type))].sort((a, b) => OFFER_ORDER.indexOf(a) - OFFER_ORDER.indexOf(b))
+  return (
+    <div className="watch-groups">
+      {types.map((t) => (
+        <div key={t} className="watch-group">
+          <span className="caps muted">{OFFER_LABEL[t] ?? t}</span>
+          <div className="watch-logos">
+            {offers
+              .filter((o) => o.type === t)
+              .map((o) => {
+                const logo = logoUrl(o.platform.logo_path)
+                return (
+                  <span key={o.platform.id} className="watch-platform" title={o.platform.name}>
+                    {logo ? <img src={logo} alt="" /> : <span className="watch-initial">{o.platform.name.slice(0, 1)}</span>}
+                    <span>{o.platform.name}</span>
+                  </span>
+                )
+              })}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function DramaPage({ id }: { id: number }) {
   const [drama, setDrama] = useState<Drama | null>(null)
   const [entry, setEntry] = useState<WatchlistEntry | null>(null)
   const [platforms, setPlatforms] = useState<Platform[]>([])
+  const [offers, setOffers] = useState<DramaPlatform[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -42,6 +84,10 @@ function DramaPage({ id }: { id: number }) {
         setEntry(list.find((e) => e.drama_id === id) ?? null)
       })
       .catch((e) => setError(errorText(e)))
+    api
+      .dramaPlatforms(id)
+      .then(setOffers)
+      .catch(() => setOffers([]))
     api
       .platforms()
       .then((list) => setPlatforms([...list].sort((a, b) => a.name.localeCompare(b.name))))
@@ -121,6 +167,9 @@ function DramaPage({ id }: { id: number }) {
   const backdrop = backdropUrl(drama.backdrop_path)
   const art = backdrop ?? posterUrl(drama.poster_path)
   const total = drama.total_episodes
+  // While a drama airs, +1 stops at the last episode that is actually out
+  const watchable = watchableEpisodes(drama)
+  const fresh = entry ? newEpisodes(drama, entry.current_episode) : 0
   const genres = drama.genres?.split(', ').filter(Boolean) ?? []
 
   return (
@@ -131,14 +180,18 @@ function DramaPage({ id }: { id: number }) {
           <Poster path={drama.poster_path} title={drama.title} fallback={drama.original_title} className="drama-poster" />
           <div className="hero-text">
             <div className="drama-tags">
+              <AirBadge drama={drama} />
               {genres.map((g) => (
                 <span key={g} className="drama-tag caps">
                   {g}
                 </span>
               ))}
               {total && <span className="drama-tag caps">{total} episodes</span>}
+              {runtimeLabel(drama) && <span className="drama-tag caps">{runtimeLabel(drama)} each</span>}
+              {airRange(drama) && <span className="drama-tag caps">{airRange(drama)}</span>}
             </div>
             <h1 className="hero-title">{drama.title}</h1>
+            {airLine(drama) && <p className="drama-airline">{airLine(drama)}</p>}
             {drama.overview ? <p className="drama-overview">{drama.overview}</p> : <p className="muted">TMDB has no synopsis for this drama yet.</p>}
           </div>
           {drama.original_title && (
@@ -171,6 +224,11 @@ function DramaPage({ id }: { id: number }) {
                   <div className="bar-fill" style={{ width: `${total ? Math.min(100, (entry.current_episode / total) * 100) : 0}%` }}></div>
                 </div>
               </div>
+              {fresh > 0 && (
+                <p className="new-episodes">
+                  {fresh} new episode{fresh === 1 ? '' : 's'} out since you last watched
+                </p>
+              )}
               <div className="drama-controls">
                 <div className="wl-stepper">
                   <button
@@ -185,7 +243,7 @@ function DramaPage({ id }: { id: number }) {
                   <button
                     type="button"
                     aria-label="One more episode"
-                    disabled={busy || (total !== null && entry.current_episode >= total)}
+                    disabled={busy || (watchable !== null && entry.current_episode >= watchable)}
                     onClick={() => {
                       const next = entry.current_episode + 1
                       // The last episode finishes it; any episode of a queued drama starts it
@@ -236,6 +294,15 @@ function DramaPage({ id }: { id: number }) {
               ))}
             </div>
           )}
+        </section>
+
+        <section className="drama-panel">
+          <div className="section-head">
+            <h2>Where to watch</h2>
+            <span className="section-zh">观看</span>
+          </div>
+          {offers === null ? <p className="muted small thinking">Loading…</p> : <WhereToWatch offers={offers} />}
+          <p className="muted small watch-credit">Streaming data from JustWatch, US region.</p>
         </section>
 
         <section className="drama-panel talk">

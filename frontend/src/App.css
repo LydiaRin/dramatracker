@@ -241,3 +241,59 @@ kbd {
 @media (max-width: 640px) {
   .search-drop { min-width: 0; }
 }
+
+/* ---------- Airing status ---------- */
+.air-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.4;
+  border: 1px solid currentColor; background: rgba(8, 8, 10, 0.7); white-space: nowrap;
+}
+.air-badge-zh { font-family: var(--brush); font-size: 14px; letter-spacing: 0; font-weight: 400; }
+.air-complete { color: var(--ink-soft); }
+.air-upcoming { color: #E9C46A; }
+/* Airing: a small live dot, like a broadcast light */
+.air-airing { color: #5FD38D; }
+.air-airing::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  box-shadow: 0 0 8px currentColor; animation: live 1.8s ease-in-out infinite;
+}
+@keyframes live { 50% { opacity: 0.35; } }
+
+.card-badge { position: absolute; left: 8px; top: 8px; z-index: 2; }
+.stage-badge { left: 12px; top: 12px; z-index: 4; }
+
+.new-tag {
+  display: inline-block; margin-left: 8px; padding: 1px 7px; font-size: 10px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; background: var(--accent); color: var(--on-accent);
+}
+.new-episodes { margin: 0; font-weight: 700; color: var(--accent); }
+
+.hero-air { margin: 14px 0 0; color: #D9D2C6; font-size: 14px; letter-spacing: 0.04em; }
+.hero-kicker .air-badge { margin-left: 4px; }
+
+/* ---------- Drama page additions ---------- */
+.drama-airline { margin: 12px 0 0; color: var(--ink); font-weight: 600; letter-spacing: 0.04em; }
+.container.drama-body > .talk { grid-column: 2; grid-row: 1 / span 2; }
+.watch-groups { display: flex; flex-direction: column; gap: 16px; }
+.watch-group { display: flex; flex-direction: column; gap: 8px; }
+.watch-logos { display: flex; flex-wrap: wrap; gap: 10px; }
+.watch-platform {
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px;
+  border: 1px solid var(--line); background: var(--surface-2); font-size: 13px; font-weight: 600;
+}
+.watch-platform img, .watch-initial { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; }
+.watch-initial { display: flex; align-items: center; justify-content: center; background: var(--surface); font-weight: 900; }
+.watch-credit { margin: 14px 0 0; }
+
+/* ---------- My list and Discover additions ---------- */
+.wl-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.wl-title-row .new-tag { margin-left: 0; }
+.wl-air { color: var(--ink); }
+.swipe-airinfo { margin: 0; }
+
+@media (max-width: 900px) {
+  .container.drama-body > .talk { grid-column: auto; grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .air-airing::before { animation: none; }
+}

@@ -4,6 +4,8 @@ import { api, errorText } from '../api'
 import type { Platform, WatchlistEntry } from '../api'
 import Poster from '../components/Poster'
 import { accentStyle } from '../accent'
+import AirBadge from '../components/AirBadge'
+import { airLine, newEpisodes, runtimeLabel, watchableEpisodes } from '../airing'
 import './Watchlist.css'
 
 // The statuses the backend uses: "planned" comes from "Want to watch" in the deck,
@@ -37,11 +39,15 @@ function Row({
 }) {
   const total = entry.drama.total_episodes
   const percent = total ? Math.min(100, Math.round((entry.current_episode / total) * 100)) : 0
-  const atEnd = total !== null && entry.current_episode >= total
+  // While a drama airs, she can only go as far as the last episode that is out
+  const watchable = watchableEpisodes(entry.drama)
+  const atEnd = watchable !== null && entry.current_episode >= watchable
+  const fresh = newEpisodes(entry.drama, entry.current_episode)
+  const air = airLine(entry.drama)
 
   function step(delta: number) {
     const next = entry.current_episode + delta
-    if (next < 0 || (total !== null && next > total)) return
+    if (next < 0 || (watchable !== null && next > watchable)) return
     // Reaching the last episode finishes the drama; starting a queued one moves it to "watching"
     if (total !== null && next === total) onChange({ current_episode: next, status: 'done' })
     else if (entry.status !== 'watching' && delta > 0) onChange({ current_episode: next, status: 'watching' })
@@ -53,14 +59,20 @@ function Row({
       <Poster path={entry.drama.poster_path} title={entry.drama.title} fallback={entry.drama.original_title} className="wl-poster" />
 
       <div className="wl-info">
-        <Link to={`/drama/${entry.drama.id}`} className="wl-title">
-          {entry.drama.title}
-        </Link>
+        <span className="wl-title-row">
+          <Link to={`/drama/${entry.drama.id}`} className="wl-title">
+            {entry.drama.title}
+          </Link>
+          {entry.drama.air_status && entry.drama.air_status !== 'complete' && <AirBadge drama={entry.drama} />}
+          {fresh > 0 && <span className="new-tag">{fresh} new</span>}
+        </span>
         {entry.drama.original_title && <span className="brush wl-zh">{entry.drama.original_title}</span>}
         <span className="muted small">
           {total ? `Episode ${entry.current_episode} of ${total}` : `Episode ${entry.current_episode}`}
+          {runtimeLabel(entry.drama) && ` · ${runtimeLabel(entry.drama)}`}
           {entry.platform && ` · ${entry.platform.name}`}
         </span>
+        {air && <span className="small wl-air">{air}</span>}
         <div className="bar">
           <div className="bar-fill" style={{ width: `${percent}%` }}></div>
         </div>
@@ -72,7 +84,13 @@ function Row({
             −
           </button>
           <span>{entry.current_episode}</span>
-          <button type="button" onClick={() => step(1)} disabled={busy || atEnd} aria-label="One more episode">
+          <button
+            type="button"
+            onClick={() => step(1)}
+            disabled={busy || atEnd}
+            aria-label="One more episode"
+            title={atEnd && entry.drama.air_status === 'airing' ? 'You are caught up: the next episode is not out yet' : undefined}
+          >
             +
           </button>
         </div>
