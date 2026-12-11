@@ -16,12 +16,26 @@ class DramaOut(BaseModel):
     genres: str | None = None
     backdrop_path: str | None = None
     accent: str | None = None
+    runtime_minutes: int | None = None
+    air_status: str | None = None          # "complete" | "airing" | "upcoming"
+    first_air_date: date | None = None
+    last_air_date: date | None = None
+    episodes_aired: int | None = None
+    next_episode_number: int | None = None
+    next_episode_date: date | None = None
     last_synced_at: datetime
 
 class PlatformOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
+    logo_path: str | None = None
+
+class DramaPlatformOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    type: str           # "flatrate" = subscription, "ads" = free with ads, "buy", "rent"
+    region: str
+    platform: PlatformOut
 
 class WatchlistOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -37,7 +51,6 @@ class WatchlistUpdate(BaseModel):
     current_episode: int | None = Field(default=None, ge=0)
     status: str | None = None
     platform_id: int | None = None
-
 
 class ClassifyIn(BaseModel):
     choice: Literal["want", "no", "watched", "rewatch"]

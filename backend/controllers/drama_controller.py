@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select, or_
 
-from store.models import Drama
+from store.models import Drama, DramaPlatform
 from schemas import SearchResult
 from services.tmdb import search_tmdb
 
@@ -26,3 +26,6 @@ def search_drama(db: Session, q: str) -> list[SearchResult]:
                         "original_title": row["original_name"], 
                         "poster_path": row.get("poster_path")})
     return drama_list
+
+def get_platforms(db: Session, drama_id: int):
+    return db.scalars(select(DramaPlatform).where(DramaPlatform.drama_id == drama_id)).all()

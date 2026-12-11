@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from schemas import DramaOut, SearchResult
+from schemas import DramaOut, SearchResult, DramaPlatformOut
 from services.catalog import get_or_create_drama
 from store.db import get_db
 
@@ -19,3 +19,7 @@ def read_drama(drama_id: int, db: Session = Depends(get_db)):
 @router.post("/{tmdb_id}", response_model=DramaOut)
 def add_drama(tmdb_id: int, db: Session = Depends(get_db)):
     return get_or_create_drama(tmdb_id, db)
+
+@router.get("/{drama_id}/platforms", response_model=list[DramaPlatformOut])
+def get_platforms(drama_id: int, db: Session = Depends(get_db)):
+    return dc.get_platforms(db, drama_id)

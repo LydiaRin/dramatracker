@@ -13,6 +13,13 @@ class Drama(Base):
     title: Mapped[str] = mapped_column(String)
     original_title: Mapped[str | None] = mapped_column(String)
     total_episodes: Mapped[int | None]
+    runtime_minutes: Mapped[int | None]                        # length of one episode
+    air_status: Mapped[str | None] = mapped_column(String(10))  # "complete" | "airing" | "upcoming"
+    first_air_date: Mapped[date | None] = mapped_column(Date)
+    last_air_date: Mapped[date | None] = mapped_column(Date)
+    episodes_aired: Mapped[int | None]
+    next_episode_number: Mapped[int | None]
+    next_episode_date: Mapped[date | None] = mapped_column(Date)
     poster_path: Mapped[str | None]
     overview: Mapped[str | None] =mapped_column(Text)
     genres: Mapped[str | None]
