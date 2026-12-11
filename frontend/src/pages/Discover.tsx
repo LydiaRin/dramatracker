@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorText, posterUrl } from '../api'
 import { accentStyle, zhNumber } from '../accent'
 import AirBadge from '../components/AirBadge'
+import { keywordList } from '../keywords'
 import { airLine, runtimeLabel } from '../airing'
 import type { Choice, DeckOrder, Direction, Drama } from '../api'
 import Poster from '../components/Poster'
@@ -518,6 +519,17 @@ function Discover() {
 
             {(runtimeLabel(card) || airLine(card)) && (
               <p className="muted small swipe-airinfo">{[runtimeLabel(card) && `${runtimeLabel(card)} episodes`, airLine(card)].filter(Boolean).join(' · ')}</p>
+            )}
+            {keywordList(card).length > 0 && (
+              <div className="keyword-tags">
+                {keywordList(card)
+                  .slice(0, 5)
+                  .map((k) => (
+                    <span key={k} className="keyword-tag">
+                      {k}
+                    </span>
+                  ))}
+              </div>
             )}
             <Link to={`/drama/${card.id}`} className="link-btn details-link">
               Full details →

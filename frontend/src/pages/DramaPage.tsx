@@ -6,6 +6,7 @@ import type { Choice, Drama, DramaPlatform, Platform, WatchlistEntry } from '../
 import { accentStyle, zhNumber } from '../accent'
 import Poster from '../components/Poster'
 import AirBadge from '../components/AirBadge'
+import KeywordTags from '../components/KeywordTags'
 import { airLine, airRange, newEpisodes, runtimeLabel, watchableEpisodes } from '../airing'
 import './DramaPage.css'
 
@@ -192,6 +193,7 @@ function DramaPage({ id }: { id: number }) {
             </div>
             <h1 className="hero-title">{drama.title}</h1>
             {airLine(drama) && <p className="drama-airline">{airLine(drama)}</p>}
+            <KeywordTags drama={drama} />
             {drama.overview ? <p className="drama-overview">{drama.overview}</p> : <p className="muted">TMDB has no synopsis for this drama yet.</p>}
           </div>
           {drama.original_title && (
