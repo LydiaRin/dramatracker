@@ -3,7 +3,7 @@
 export const GENRES = [
   'Romance', 'Xianxia', 'Wuxia', 'Historical', 'Palace', 'Inner Court', 'Political',
   '20th Century', 'Modern', 'Campus', 'Youth', 'Slice of Life', 'Family',
-  'Mystery', 'Thriller', 'Espionage', 'Military', 'Revenge', 'Comedy', 'Fantasy', 'Sci-Fi',
+  'Mystery', 'Thriller', 'Espionage', 'Military', 'Revenge', 'Comedy', 'Fantasy', 'Transmigration', 'Rebirth', 'Sci-Fi',
   'Business', 'Medical', 'Legal', 'Sport', 'Bromance / BL',
 ] as const
 
@@ -29,6 +29,8 @@ export const GENRE_ZH: Record<string, string> = {
   Revenge: '复仇',
   Comedy: '喜剧',
   Fantasy: '奇幻',
+  Transmigration: '穿越',
+  Rebirth: '重生',
   'Sci-Fi': '科幻',
   Business: '商战',
   Medical: '医疗',
