@@ -6,8 +6,8 @@ import DramaCard from '../components/DramaCard'
 import { GENRES, GENRE_ZH, genreQuery, toggleGenre } from '../genres'
 import './GenrePage.css'
 
-// Browse the catalog by genre. Picking several shows the crossover (dramas that have all of them);
-// the deck stays one click away for sorting them.
+// Browse the catalog: everything at first, narrowed by genre. Picking several shows the crossover
+// (dramas that have all of them); the deck stays one click away for sorting them.
 function GenrePage() {
   const [params, setParams] = useSearchParams()
   const picked = params.getAll('genre').filter((g) => (GENRES as readonly string[]).includes(g))
@@ -20,7 +20,6 @@ function GenrePage() {
   const error = loaded ? result.error : null
 
   useEffect(() => {
-    if (picked.length === 0) return
     let current = true // a slower answer for an older pick must not overwrite a newer one
     api
       .byGenres(picked)
@@ -36,8 +35,8 @@ function GenrePage() {
     setParams(new URLSearchParams(genreQuery(toggleGenre(picked, g))), { replace: true })
   }
 
-  const title = picked.length ? picked.join(' + ') : 'Browse by genre'
-  const zh = picked.length ? picked.map((g) => GENRE_ZH[g]).join(' · ') : '类型'
+  const title = picked.length ? picked.join(' + ') : 'All dramas'
+  const zh = picked.length ? picked.map((g) => GENRE_ZH[g]).join(' · ') : '全部'
 
   return (
     <div className="container genre-page">
@@ -45,14 +44,14 @@ function GenrePage() {
         <span className="brush gp-head-zh">{zh}</span>
         <div>
           <h1>{title}</h1>
-          {picked.length > 0 && loaded && !error && (
+          {loaded && !error && (
             <p className="muted">
               {dramas.length} {dramas.length === 1 ? 'drama' : 'dramas'}
             </p>
           )}
         </div>
-        {picked.length > 0 && loaded && dramas.length > 0 && (
-          <Link to={`/discover?${genreQuery(picked)}`} className="btn btn-accent gp-swipe">
+        {loaded && dramas.length > 0 && (
+          <Link to={picked.length ? `/discover?${genreQuery(picked)}` : '/discover'} className="btn btn-accent gp-swipe">
             Sort these in the deck →
           </Link>
         )}
@@ -79,23 +78,22 @@ function GenrePage() {
         ))}
       </div>
 
-      {picked.length === 0 && <p className="muted">Pick a genre above.</p>}
-      {picked.length > 0 && (
-        <>
-          {error && <p className="error">{error}</p>}
-          {!loaded && <p className="muted">Loading…</p>}
-          {loaded && !error && dramas.length === 0 && (
-            <p className="muted">
-              {picked.length > 1 ? `No drama is ${picked.join(' + ')} yet. Try fewer genres.` : `No ${picked[0]} dramas in the catalog yet.`}
-            </p>
-          )}
-          <div className="grid">
-            {dramas.map((d) => (
-              <DramaCard key={d.id} drama={d} />
-            ))}
-          </div>
-        </>
+      {error && <p className="error">{error}</p>}
+      {!loaded && <p className="muted">Loading…</p>}
+      {loaded && !error && dramas.length === 0 && (
+        <p className="muted">
+          {picked.length > 1
+            ? `No drama is ${picked.join(' + ')} yet. Try fewer genres.`
+            : picked.length === 1
+              ? `No ${picked[0]} dramas in the catalog yet.`
+              : 'The catalog is empty.'}
+        </p>
       )}
+      <div className="grid">
+        {dramas.map((d) => (
+          <DramaCard key={d.id} drama={d} />
+        ))}
+      </div>
     </div>
   )
 }

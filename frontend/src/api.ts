@@ -138,8 +138,9 @@ export const api = {
   addToList: (tmdbId: number) => request<WatchlistEntry>('POST', `/watchlist/${tmdbId}`),
 
   search: (q: string) => request<SearchResult[]>('GET', `/dramas/search?q=${encodeURIComponent(q)}`),
-  // Every drama in the catalog that has all these genres, best-rated first
-  byGenres: (genres: readonly string[]) => request<Drama[]>('GET', `/dramas?${genreQuery(genres)}`),
+  // The catalog, best-rated first; with genres, only the dramas that have all of them
+  byGenres: (genres: readonly string[]) =>
+    request<Drama[]>('GET', genres.length ? `/dramas?${genreQuery(genres)}` : '/dramas'),
   drama: (dramaId: number) => request<Drama>('GET', `/dramas/${dramaId}`),
   dramaPlatforms: (dramaId: number) => request<DramaPlatform[]>('GET', `/dramas/${dramaId}/platforms`),
   // Saves a TMDB drama to the catalog (posters, synopsis, platforms, embedding) without listing it
