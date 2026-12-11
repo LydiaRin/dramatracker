@@ -15,6 +15,7 @@ export type Drama = {
   poster_path: string | null
   overview?: string | null
   genres?: string | null
+  keywords?: string | null        // TMDB keywords, "romance, xianxia, revenge" (TMDB's TV genres have no Romance)
   backdrop_path?: string | null   // wide TMDB image, used behind the Home hero
   accent?: string | null          // the poster's main colour as "#RRGGBB", computed by the backend
   // Airing info, worked out by the backend from TMDB (refreshed by scripts/refresh_airing.py)

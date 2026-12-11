@@ -297,3 +297,18 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .air-airing::before { animation: none; }
 }
+
+/* ---------- Keyword tags (TMDB keywords) ---------- */
+.keyword-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.keyword-tag {
+  font-size: 12px; padding: 3px 10px; color: #E6DFD3;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.keyword-tag::before { content: '#'; color: var(--accent); margin-right: 2px; }
+.keyword-more {
+  font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; cursor: pointer;
+  background: none; border: 1px dashed var(--line-strong); color: var(--ink-soft);
+}
+.keyword-more:hover { color: var(--ink); border-color: var(--ink); }
+.swipe-side .keyword-tags { margin-top: 0; }
