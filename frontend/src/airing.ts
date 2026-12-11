@@ -60,5 +60,7 @@ export function airRange(d: Drama): string | null {
 }
 
 export function runtimeLabel(d: Drama): string | null {
-  return d.runtime_minutes ? `${d.runtime_minutes} min` : null
+  return d.runtime_minutes ? `~${d.runtime_minutes} min` : null
 }
+
+

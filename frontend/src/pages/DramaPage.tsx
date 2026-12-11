@@ -187,7 +187,7 @@ function DramaPage({ id }: { id: number }) {
                 </span>
               ))}
               {total && <span className="drama-tag caps">{total} episodes</span>}
-              {runtimeLabel(drama) && <span className="drama-tag caps">{runtimeLabel(drama)} each</span>}
+              {runtimeLabel(drama) && <span className="drama-tag caps">{runtimeLabel(drama)} per episode</span>}
               {airRange(drama) && <span className="drama-tag caps">{airRange(drama)}</span>}
             </div>
             <h1 className="hero-title">{drama.title}</h1>
