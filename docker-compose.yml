@@ -1,0 +1,34 @@
+services:
+  db:
+    # Plain postgres lacks pgvector, which the embedding columns need
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dramatracker
+    ports:
+      - "5433:5432"   # 5433 so it doesn't clash with your local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dramatracker"]
+      interval: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env   # keeps TMDB_API_KEY out of the image
+    environment:
+      # Overrides the localhost URL in .env: "db" is the service name above
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/dramatracker
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

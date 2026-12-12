@@ -1,6 +1,6 @@
-import httpx
+import httpx, os
 
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 EMBED_MODEL = "bge-m3"
 CHAT_MODEL = "qwen2.5:7b"
 
@@ -27,4 +27,3 @@ def explain(prompt: str) -> str:
 
 def embedding_text(drama) -> str:
     return f"{drama.title}. Genres: {drama.genres}. Keywords: {drama.keywords}. {drama.overview}"
-
