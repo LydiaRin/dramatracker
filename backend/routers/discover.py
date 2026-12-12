@@ -1,6 +1,5 @@
 from typing import Literal
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from controllers import discover_controller as dc
@@ -9,10 +8,11 @@ from store.db import get_db
 
 router = APIRouter(prefix="/discover", tags=["discover"])
 
+
 @router.get("", response_model=list[DramaOut])
 def discover_deck(limit: int = 20, order: Literal["for_you", "top"] = "for_you",
-                  db: Session = Depends(get_db)):
-    return dc.load_deck(db, limit, order)
+                  genre: list[str] = Query([]), db: Session = Depends(get_db)):
+    return dc.load_deck(db, limit, order, genre)
 
 # The fixed /direction routes must come before /{drama_id}, or "direction" would be read as an id
 @router.get("/direction", response_model=DirectionOut)

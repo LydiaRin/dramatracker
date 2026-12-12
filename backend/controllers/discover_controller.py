@@ -93,8 +93,10 @@ def taste_vector(db: Session) -> list[float] | None:
 
 # ---- Deck ------------------------------------------------------------------
 
-def load_deck(db: Session, limit: int, order: str = "for_you") -> list[Drama]:
+def load_deck(db: Session, limit: int, order: str = "for_you", genre: list[str] | None = None) -> list[Drama]:
     query = select(Drama).where(Drama.id.not_in(on_list_ids()), Drama.id.not_in(dismissed_ids()))
+    if genre:
+        query = query.where(Drama.categories.contains(genre))
     taste = taste_vector(db) if order == "for_you" else None
     if taste is None:
         # Top rated: the seed inserted dramas best-rated first, so id order is rating order

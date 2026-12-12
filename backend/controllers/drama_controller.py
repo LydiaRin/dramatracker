@@ -12,6 +12,14 @@ def get_drama_by_id(db: Session, drama_id: int) -> Drama:
         raise HTTPException(status_code=404, detail="Drama not found")
     return drama
 
+
+def get_dramas_by_genre(db: Session, genre: list[str]) -> list[Drama]:
+    query = select(Drama).order_by(Drama.id)
+    if genre:
+        query = query.where(Drama.categories.contains(genre))
+    return db.scalars(query).all()
+
+
 def search_drama(db: Session, q: str) -> list[SearchResult]:
     db_results = db.scalars(select(Drama).where(or_(
         Drama.title.ilike(f"%{q}%"),

@@ -1,5 +1,5 @@
 from datetime import datetime, timezone, date
-from sqlalchemy import Integer, String, DateTime, ForeignKey, UniqueConstraint, Date, Boolean, Text
+from sqlalchemy import Integer, SmallInteger, String, DateTime, ForeignKey, UniqueConstraint, Date, Boolean, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import ARRAY
 from pgvector.sqlalchemy import Vector
@@ -35,7 +35,6 @@ class Drama(Base):
                     DateTime(timezone=True), 
                     default=lambda: datetime.now(timezone.utc))
     
-
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -57,6 +56,7 @@ class WatchlistEntry(Base):
     current_episode: Mapped[int] = mapped_column(default=0)
     platform_id: Mapped[int | None] = mapped_column(ForeignKey("platforms.id"))
     rewatch: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    rating: Mapped[int | None] = mapped_column(SmallInteger)
     platform: Mapped["Platform | None"] = relationship()
     drama: Mapped["Drama"] = relationship()
 

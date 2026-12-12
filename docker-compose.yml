@@ -1,7 +1,7 @@
 services:
   db:
     # Plain postgres lacks pgvector, which the embedding columns need
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg18
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -9,7 +9,7 @@ services:
     ports:
       - "5433:5432"   # 5433 so it doesn't clash with your local Postgres
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql   # Postgres 18+ keeps its data here, not in /data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d dramatracker"]
       interval: 3s
